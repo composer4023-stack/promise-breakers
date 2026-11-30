@@ -14,7 +14,8 @@ S~F 등급(또는 긴급 승인), 심사관 의견, PNG로 저장할 수 있는 
 Python 3.10 이상만 있으면 됩니다. 설치할 패키지가 없습니다.
 
 ```powershell
-cd promise_breakers
+git clone https://github.com/composer4023-stack/promise-breakers.git
+cd promise-breakers
 python main_back.py
 ```
 
@@ -83,7 +84,7 @@ python main_back.py
 
 | 효과 | 어디서 쓰이나 | 조절 위치 |
 | --- | --- | --- |
-| 유리 깨짐 전환 | 입장→신청서, 봉투→결과, 결과→새 신청. 클릭한 지점에서 금이 가고 화면 조각이 3D로 흩어짐 | `static/fx.js` `config.shatter` (rings·wedges=파편 수, duration, spread) |
+| 전환 효과 | 입장 시 픽셀 아트 양문이 열리고, 일반 판정은 붉은 유리가 깨지는 순간 공개됩니다. | `static/door_vfx/`, `static/glass_vfx_red/`, `static/fx.js` |
 | 글리치 전환 | 신청서→심사 진행, 기록부 오갈 때 (RGB 분리 + 띠 어긋남) | `config.glitch.duration`, 모양은 `theme.css` `@keyframes glitchScreen` |
 | 줌 전환 | 심사 진행→봉투 (블러 줌 + 플래시) | `fx.js` `zoomIn()` |
 | 플래시 | 심사 시작, 등급 공개, 도장, 봉투 개봉 | `config.flash` (opacity, duration, minGap=광과민성 보호 최소 간격 420ms) |
