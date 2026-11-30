@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>약속 파괴자 협회 · 그룹 취소 제안 응답</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body class="vote-page">
+  <script src="sfx.js"></script>
+  <script src="fx.js"></script>
+  <header class="topbar"><span class="logo"><span class="logo-seal" aria-hidden="true"></span><span class="logo-text">약속 파괴자 협회</span></span></header>
+  <main>
+    <article class="postcard vote-card" id="card">
+      <p class="hint">불러오는 중…</p>
+    </article>
+  </main>
+  <footer class="site-foot">약속 파괴자 협회는 가상의 기관이며 오락용입니다. 이 링크는 받은 사람 한 명만을 위한 링크입니다. 응답은 한 번만 집계됩니다.</footer>
+  <script>
+  (function () {
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const t = new URLSearchParams(location.search).get("t") || "";
+    const card = document.getElementById("card");
+    const STATE = { "진행 중": "wait", "동의 완료": "ok", "합의 불성립": "no", "만료": "exp", "철회": "exp", "철회된 링크": "exp" };
+
+    function render(v, msg) {
+      const mine = v.response === "agree" ? "동의" : v.response === "disagree" ? "반대" : null;
+      const proposal = v.proposal_type === "reschedule"
+        ? `일정 변경${v.new_schedule ? ` → <b>${esc(v.new_schedule)}</b>` : ""}` : "<b>약속 취소</b>";
+      card.innerHTML = `
+        <div class="postcard-stamp" aria-hidden="true"><span>PBA</span><b>그룹</b></div>
+        <p class="paper-org">약속 파괴자 협회 · 그룹 취소 제안서</p>
+        <h1 class="postcard-title">${esc(v.alias)} 님께</h1>
+        <table class="cert-table">
+          <tr><th>약속</th><td>${esc(v.appt_label || "")} ${esc(v.appt_datetime || "")}</td></tr>
+          <tr><th>공개 사유</th><td>${esc(v.public_reason)}</td></tr>
+          <tr><th>제안</th><td>${proposal}</td></tr>
+          <tr><th>응답 기한</th><td>${esc(v.deadline.slice(0, 16))}</td></tr>
+          <tr><th>현재 상태</th><td><span class="state-badge ${STATE[v.state] || ""}">${esc(v.state)}</span>
+            <small class="mono">동의 ${v.counts.agree} · 반대 ${v.counts.disagree} · 대기 ${v.counts.waiting}</small></td></tr>
+        </table>
+        ${mine ? `<p class="vote-done">귀하는 <b>${mine}</b>했습니다. (${esc((v.responded_at || "").slice(5, 16))}) 응답은 한 번만 집계됩니다.</p>` : ""}
+        ${v.can_respond ? `
+          <p class="sub-label">이 제안에 동의하십니까?</p>
+          <div class="row-buttons vote-buttons">
+            <button class="btn btn-primary btn-xl" data-choice="agree">동의</button>
+            <button class="btn btn-xl" data-choice="disagree">반대</button>
+          </div>
+          <p class="hint">한 명이라도 반대하면 '합의 불성립'이 됩니다. 제출한 응답은 바꿀 수 없습니다.</p>` :
+          (!mine ? `<p class="warn">이 링크로는 응답할 수 없습니다. (${esc(v.state)})</p>` : "")}
+        ${msg ? `<p class="err">${esc(msg)}</p>` : ""}`;
+    }
+
+    async function load(msg) {
+      try {
+        const r = await fetch(`/api/vote?t=${encodeURIComponent(t)}`);
+        const v = await r.json();
+        if (!r.ok) throw new Error(v.message || "링크를 열 수 없습니다.");
+        render(v, msg);
+      } catch (e) {
+        card.innerHTML = `<p class="paper-org">약속 파괴자 협회</p><h1 class="postcard-title">링크를 열 수 없습니다</h1><p class="warn">${esc(e.message)}</p>`;
+      }
+    }
+
+    card.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-choice]");
+      if (!b) return;
+      const label = b.dataset.choice === "agree" ? "동의" : "반대";
+      if (!confirm(`'${label}'로 응답할까요? 제출한 뒤에는 바꿀 수 없습니다.`)) return;
+      card.querySelectorAll("[data-choice]").forEach((x) => { x.disabled = true; });
+      try {
+        const r = await fetch("/api/vote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t, choice: b.dataset.choice }) });
+        const v = await r.json();
+        if (!r.ok) return load(v.message);
+        render(v);
+        if (window.FX) {
+          const c = window.FX.config.colors, agree = b.dataset.choice === "agree";
+          window.FX.flash(agree ? "#ffffff" : c.deny, .5);
+          window.FX.shake(document.querySelector("main"), agree ? .6 : 1);
+          if (window.SFX) window.SFX.play("boom", agree ? "approve" : "deny");
+          if (agree) window.FX.confetti([c.approve, "#ffffff", c.gold]); else window.FX.embers(60);
+        }
+      } catch (_) { load("전송에 실패했습니다. 다시 시도해 주세요."); }
+    });
+    load();
+  })();
+  </script>
+</body>
+</html>

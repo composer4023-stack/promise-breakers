@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>약속 파괴자 협회 · 약속 취소 심사 창구</title>
+  <meta name="description" content="당신의 약속 취소 사유는 합법입니까? 오락용 가상 심사기관.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23a8322a'/%3E%3Crect x='3' y='3' width='10' height='10' fill='none' stroke='%23e8dcc0' stroke-width='2'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%23e8dcc0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Myeongjo:wght@700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <!-- 오프닝 시퀀스 (첫 방문 시에만) -->
+  <div id="opening" class="opening" hidden>
+    <div class="opening-frame" id="openingFrame"></div>
+    <p class="opening-text" id="openingText"></p>
+    <button class="btn btn-ghost opening-skip" id="openingSkip">SKIP ▶▶</button>
+  </div>
+
+  <!-- 상단 바 -->
+  <header class="topbar">
+    <button class="logo" id="logo" aria-label="약속 파괴자 협회 처음으로">
+      <span class="logo-seal" aria-hidden="true"></span>
+      <span class="logo-text">약속 파괴자 협회</span>
+    </button>
+    <div class="topbar-right">
+      <button class="icon-btn ledger-btn" id="ledgerBtn" title="협회 기록부">기록부<span class="badge-count" id="ledgerBadge" hidden>0</span></button>
+      <span class="badge badge-demo" id="demoBadge" hidden>DEMO</span>
+      <button class="icon-btn" id="skipToggle" aria-pressed="false" title="연출 건너뛰기">연출 ON</button>
+      <button class="icon-btn" id="muteToggle" aria-pressed="false" title="효과음 켜기/끄기">♪ ON</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- SCREEN 01. 협회 입장 -->
+    <section class="screen screen-intro" id="screen-intro" data-screen="intro">
+      <div class="intro-stage" id="introStage">
+        <div class="intro-bg" aria-hidden="true">
+          <img src="img/court_bg.png" alt="" class="intro-bg-img">
+          <span class="lamp-glow lg-l"></span><span class="lamp-glow lg-r"></span>
+          <span class="window-shaft"></span>
+          <span class="banner-shine"></span>
+        </div>
+        <div class="searchlights" aria-hidden="true"><span class="beam b1"></span><span class="beam b2"></span></div>
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <div class="emblem" id="emblem" aria-hidden="true">
+              <svg viewBox="0 0 200 200">
+                <defs><path id="emArc" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs>
+                <circle cx="100" cy="100" r="94" class="em-ring"/>
+                <circle cx="100" cy="100" r="62" class="em-ring thin"/>
+                <text class="em-text"><textPath href="#emArc" startOffset="0">· 약속 파괴자 협회 · PROMISE BREAKERS GUILD · EST. 2026 </textPath></text>
+                <g class="em-core">
+                  <rect x="56" y="82" width="44" height="36" rx="18" class="em-link"/>
+                  <rect x="102" y="82" width="44" height="36" rx="18" class="em-link"/>
+                  <path d="M96 70 L106 88 L94 100 L108 114 L98 132" class="em-crack"/>
+                  <path d="M100 40 l6 12 13 2 -9 9 2 13 -12-6 -12 6 2-13 -9-9 13-2z" class="em-star"/>
+                </g>
+              </svg>
+            </div>
+            <p class="intro-kicker">제1 심사 창구 · 영업 중</p>
+            <h1 class="intro-title" id="introTitle">
+              <span>약속</span><span>파괴자</span><span>협회</span>
+            </h1>
+            <p class="intro-main-copy">당신의 약속 취소 사유는 <em>합법</em>입니까?</p>
+            <p class="intro-desc">기상, 교통, 개인 사정을 기준표에 따라 100점 만점으로 심사하고, 결정서와 취소 메시지를 발급합니다.</p>
+            <div class="intro-cta"><button class="btn btn-primary btn-xl" id="startBtn">심사 신청 ▶</button></div>
+            <p class="fine-print">※ 본 협회는 가상의 기관입니다. 모든 결과는 오락용이며 법적·의학적 판단이 아닙니다.</p>
+          </div>
+          <div class="inspector-card" aria-hidden="true">
+            <img src="img/judge_base.png" alt="" class="ic-img" id="introJudge">
+            <span class="eye eye-l"></span><span class="eye eye-r"></span>
+            <div class="hero-plate"><span>심사1과</span><b>제04호 심사관 근무 중</b></div>
+          </div>
+        </div>
+        <div class="intro-cover" id="introCover" aria-hidden="true"><p class="intro-sub" id="introSub"></p></div>
+        <button class="btn btn-ghost btn-sm intro-skip" id="introSkip">SKIP ▶▶</button>
+      </div>
+
+      <div class="intro-boards">
+        <article class="board notice-board">
+          <h2 class="board-title">협회 공지사항</h2>
+          <ul class="notice-list">
+            <li><span class="tag">강화</span>단순 귀찮음에 의한 파토 승인 기준 강화 안내</li>
+            <li><span class="tag">지침</span>동절기 기상 악화에 따른 파토 심사 지침</li>
+            <li><span class="tag">경고</span>허위 사유 제출자에 대한 심사 반려 안내</li>
+            <li><span class="tag">징계</span>제03호 심사관의 무단 약속 취소에 따른 징계</li>
+            <li><span class="tag">안내</span>심사관의 점심시간은 보장되지 않습니다</li>
+          </ul>
+        </article>
+        <article class="board law-board">
+          <h2 class="board-title">약속 취소 관리법 (발췌)</h2>
+          <ol class="law-list">
+            <li><b>제1조 (파토의 기본 원칙)</b> 모든 국민은 정당한 사유에 의하여 약속을 취소할 수 있다.</li>
+            <li><b>제2조 (이불의 유혹)</b> 이불의 안락함은 단독으로 정당한 취소 사유가 될 수 없다.</li>
+            <li><b>제3조 (커피 보상 제도)</b> 조건부 승인 대상자는 차기 약속에서 커피를 제공할 것을 권고받는다.</li>
+            <li><b>제4조 (긴급 파토의 보호)</b> 긴급하고 중대한 사정에 대하여 협회는 일반 심사 절차를 적용하지 아니한다.</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- SCREEN 02. 심사 신청서 작성 -->
+    <section class="screen screen-apply" id="screen-apply" data-screen="apply" hidden>
+      <div class="desk">
+        <aside class="inspector-box">
+          <button class="inspector" id="inspectorApply" aria-label="제04호 심사관"></button>
+          <div class="dialog">
+            <p class="dialog-name">제04호 심사관 · 심사1과</p>
+            <p class="dialog-text" id="applyDialog"></p>
+          </div>
+          <div class="demo-panel">
+            <label class="switch">
+              <input type="checkbox" id="demoToggle">
+              <span class="switch-box" aria-hidden="true"></span>
+              <span>데모 모드</span>
+            </label>
+            <p class="key-status" id="keyStatus"></p>
+            <p class="demo-hint">데모 시나리오 불러오기</p>
+            <div class="scenario-buttons" id="scenarioButtons"></div>
+          </div>
+        </aside>
+
+        <form class="paper form-paper" id="applyForm" novalidate autocomplete="off">
+          <div class="paper-head">
+            <p class="paper-org">약속 파괴자 협회 · 서식 제7호</p>
+            <h2 class="paper-title">약속 취소 심사 신청서</h2>
+            <p class="paper-no mono">접수번호 <span id="receiptNo">—</span></p>
+          </div>
+
+          <fieldset class="field" data-field="appointment_type">
+            <legend><span class="check" aria-hidden="true"></span>1. 약속 유형</legend>
+            <div class="chips">
+              <label><input type="radio" name="appointment_type" value="friend"><span>친구 모임</span></label>
+              <label><input type="radio" name="appointment_type" value="date"><span>데이트</span></label>
+              <label><input type="radio" name="appointment_type" value="blind_date"><span>소개팅</span></label>
+              <label><input type="radio" name="appointment_type" value="family"><span>가족 약속</span></label>
+              <label><input type="radio" name="appointment_type" value="club"><span>동아리·동호회</span></label>
+              <label><input type="radio" name="appointment_type" value="hobby"><span>운동·취미 수업</span></label>
+              <label><input type="radio" name="appointment_type" value="school"><span>학교</span></label>
+              <label><input type="radio" name="appointment_type" value="work"><span>업무·회식</span></label>
+              <label><input type="radio" name="appointment_type" value="interview"><span>면접·시험</span></label>
+              <label><input type="radio" name="appointment_type" value="reservation"><span>병원·관공서 예약</span></label>
+              <label><input type="radio" name="appointment_type" value="etc"><span>기타</span></label>
+              <label><input type="radio" name="appointment_type" value="custom"><span>✎ 직접 입력</span></label>
+            </div>
+            <div class="sub-input" id="customTypeBox" hidden>
+              <input type="text" id="customType" class="input" maxlength="20" placeholder="예: 스터디, 팬미팅, 조별과제 회의">
+              <p class="hint">직접 입력한 유형은 '기타'와 같은 기준(3점)으로 채점합니다.</p>
+            </div>
+            <p class="err"></p>
+          </fieldset>
+
+          <div class="field" data-field="datetime">
+            <label for="datetime" class="legend"><span class="check" aria-hidden="true"></span>2. 약속 일시</label>
+            <input type="datetime-local" id="datetime" name="datetime" class="input mono">
+            <p class="hint" id="hoursLeft"></p>
+            <p class="err"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field place-field" data-field="origin">
+              <label for="originInput" class="legend"><span class="check" aria-hidden="true"></span>3. 출발지</label>
+              <div class="place-box">
+                <input type="text" id="originInput" class="input" placeholder="장소 이름 또는 주소 (예: 홍대입구역, 테헤란로 152)" data-place="origin">
+                <ul class="place-results" id="originResults" role="listbox"></ul>
+              </div>
+              <p class="hint place-picked" id="originPicked"></p>
+              <p class="err"></p>
+            </div>
+            <div class="field place-field" data-field="destination">
+              <label for="destinationInput" class="legend"><span class="check" aria-hidden="true"></span>4. 목적지 (약속 장소)</label>
+              <div class="place-box">
+                <input type="text" id="destinationInput" class="input" placeholder="장소 이름 또는 주소 (예: 강남역, 성수동2가 277-17)" data-place="destination">
+                <ul class="place-results" id="destinationResults" role="listbox"></ul>
+              </div>
+              <p class="hint place-picked" id="destinationPicked"></p>
+              <p class="err"></p>
+            </div>
+          </div>
+
+          <fieldset class="field" data-field="transport">
+            <legend><span class="check" aria-hidden="true"></span>5. 이동 수단</legend>
+            <div class="chips">
+              <label><input type="radio" name="transport" value="transit" checked><span>🚇 대중교통</span></label>
+              <label><input type="radio" name="transport" value="car"><span>🚗 자차</span></label>
+              <label><input type="radio" name="transport" value="taxi"><span>🚕 택시</span></label>
+              <label><input type="radio" name="transport" value="walk"><span>🚶 도보</span></label>
+              <label><input type="radio" name="transport" value="kickboard"><span>🛴 전동 킥보드</span></label>
+              <label><input type="radio" name="transport" value="plane"><span>✈ 비행기</span></label>
+              <label><input type="radio" name="transport" value="ship"><span>⛴ 배</span></label>
+            </div>
+            <p class="hint" id="transportHint"></p>
+            <div class="sub-input manual-box" id="manualBox" hidden>
+              <label>편도 소요 시간 (분)<input type="number" id="manualMinutes" class="input mono" min="1" max="3000" inputmode="numeric" placeholder="예: 70"></label>
+              <label>편도 요금 (원)<input type="number" id="manualFare" class="input mono" min="0" step="1000" inputmode="numeric" placeholder="예: 85000"></label>
+              <p class="hint">공항·항구까지 가는 시간과 수속 시간을 포함해 적으면 정확합니다. 비워 두면 거리로 추정합니다.</p>
+            </div>
+            <p class="err"></p>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field" data-field="penalty">
+              <label for="penalty" class="legend"><span class="check" aria-hidden="true"></span>6. 취소 위약금 (원)</label>
+              <input type="number" id="penalty" name="penalty" class="input mono" min="0" step="1000" value="0" inputmode="numeric">
+              <p class="hint">이미 낸 돈이 아니라, 취소하면 <b>추가로</b> 내야 하는 돈만 적습니다.</p>
+              <p class="err"></p>
+            </div>
+            <fieldset class="field" data-field="importance">
+              <legend><span class="check" aria-hidden="true"></span>7. 약속 중요도</legend>
+              <div class="stars" id="stars" role="radiogroup" aria-label="약속 중요도">
+                <button type="button" data-v="1" aria-label="1단계">★</button>
+                <button type="button" data-v="2" aria-label="2단계">★</button>
+                <button type="button" data-v="3" aria-label="3단계">★</button>
+                <button type="button" data-v="4" aria-label="4단계">★</button>
+                <button type="button" data-v="5" aria-label="5단계">★</button>
+              </div>
+              <p class="err"></p>
+            </fieldset>
+          </div>
+
+          <fieldset class="field" data-field="partner_state">
+            <legend><span class="check" aria-hidden="true"></span>8. 상대방 준비 상황</legend>
+            <div class="chips">
+              <label><input type="radio" name="partner_state" value="not_ready"><span>준비 전</span></label>
+              <label><input type="radio" name="partner_state" value="ready"><span>준비 완료</span></label>
+              <label><input type="radio" name="partner_state" value="moving"><span>결제 또는 이동 중</span></label>
+            </div>
+            <p class="err"></p>
+          </fieldset>
+
+          <div class="field" data-field="party_size">
+            <label for="partySize" class="legend"><span class="check" aria-hidden="true"></span>9. 참석 인원 (본인 포함)</label>
+            <div class="party-row">
+              <button type="button" class="btn btn-sm" id="partyMinus" aria-label="인원 줄이기">-</button>
+              <input type="number" id="partySize" class="input mono party-input" min="2" max="31" value="2" inputmode="numeric">
+              <button type="button" class="btn btn-sm" id="partyPlus" aria-label="인원 늘리기">+</button>
+              <span class="hint" id="partyHint">2명 약속입니다.</span>
+            </div>
+            <p class="err"></p>
+          </div>
+
+          <div class="field" data-field="reason">
+            <label for="reason" class="legend"><span class="check" aria-hidden="true"></span>10. 취소 희망 사유</label>
+            <textarea id="reason" name="reason" class="input textarea" maxlength="500" rows="4"
+              placeholder="사실대로 적으십시오. 협회는 진술을 검증하지 않지만, 심사관은 다 압니다."></textarea>
+            <p class="hint"><span id="reasonCount" class="mono">0</span>/500</p>
+            <p class="err"></p>
+          </div>
+
+          <fieldset class="field optional-field" data-field="new_schedule">
+            <legend><span class="check check-opt" aria-hidden="true"></span>11. 새로운 일정 제안 <small>(선택)</small></legend>
+            <div class="schedule-box">
+              <label class="sub-label" for="newScheduleAt">달력에서 날짜·시간 고르기</label>
+              <div class="schedule-row">
+                <input type="datetime-local" id="newScheduleAt" class="input mono">
+                <button type="button" class="btn btn-sm" id="clearScheduleAt">지우기</button>
+              </div>
+              <label class="sub-label" for="newScheduleText">또는 자유롭게 한 줄로</label>
+              <input type="text" id="newScheduleText" class="input" maxlength="40" placeholder="예: 다음 주 중 편한 날, 이번 주 금요일 저녁">
+              <p class="hint" id="schedulePreview">비워 두면 메시지에 "다른 날로 옮겨도 괜찮을까요?"처럼 날짜 없이 묻습니다.</p>
+            </div>
+            <p class="err"></p>
+          </fieldset>
+
+          <div class="form-foot">
+            <p class="fine-print">심사 입력 내용은 저장되지 않습니다. 결과 화면에서 직접 '취소 확정'한 기록만 협회 기록부에 남습니다.</p>
+            <button type="submit" class="btn btn-primary btn-xl" id="submitBtn">신청서 제출</button>
+          </div>
+          <div class="stamp stamp-receipt" id="receiptStamp" aria-hidden="true">접수 완료</div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCREEN 03. 심사 진행 -->
+    <section class="screen screen-process" id="screen-process" data-screen="process" hidden>
+      <div class="process-scene" id="processScene" aria-hidden="true">
+        <div class="ps-layer ps-clock">
+          <img src="img/hell_clock.png" alt="">
+          <span class="lava-flow"></span><span class="lava-glow"></span>
+          <span class="clock-hand hand-sec"></span><span class="clock-hand hand-min"></span><span class="clock-pin"></span>
+        </div>
+        <div class="ps-layer ps-gavel">
+          <img src="img/gavel_closeup.png" alt="">
+          <span class="lantern-flicker"></span><span class="light-sweep"></span>
+        </div>
+        <div class="ps-vignette"></div>
+      </div>
+      <div class="desk process-desk">
+        <aside class="inspector-box">
+          <div class="inspector" id="inspectorProcess" aria-hidden="true"></div>
+          <div class="dialog">
+            <p class="dialog-name">제04호 심사관</p>
+            <p class="dialog-text" id="processDialog"></p>
+          </div>
+        </aside>
+        <div class="paper process-paper">
+          <div class="paper-head">
+            <p class="paper-org">심사1과 · 처리 기록</p>
+            <h2 class="paper-title">심사 진행 중</h2>
+          </div>
+          <ol class="stages" id="stages"></ol>
+          <pre class="typelog mono" id="typelog" aria-live="polite"></pre>
+          <div class="process-error" id="processError" hidden>
+            <p id="processErrorText"></p>
+            <div class="row-buttons">
+              <button class="btn btn-primary" id="retryBtn">다시 심사</button>
+              <button class="btn" id="backToFormBtn">신청서 수정</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 04. 판결 선고: 지옥불 판사봉 -->
+    <section class="screen screen-court" id="screen-envelope" data-screen="envelope" hidden>
+      <div class="court-stage hell" id="courtStage">
+        <div class="cine-bar top" aria-hidden="true"></div>
+        <div class="court-glow" aria-hidden="true"></div>
+        <div class="court-light" aria-hidden="true"></div>
+        <p class="court-caption" id="envelopeText" aria-live="polite"></p>
+        <div class="court-bench" aria-hidden="true"><span class="bench-plate">약속 파괴자 협회 · 최종 심판정</span></div>
+        <div class="scorch-layer" id="scorch" aria-hidden="true"></div>
+        <div class="sound-block" id="soundBlock" aria-hidden="true"><span class="sb-glow"></span></div>
+        <div class="gavel-wrap" id="gavel" aria-hidden="true">
+          <div class="gavel-heat"></div>
+          <img src="img/gavel.png" alt="" class="gavel-img" draggable="false">
+          <span class="gv-hit-head"></span><span class="gv-hit-handle"></span>
+        </div>
+        <div class="fire-ring-layer" id="fireRings" aria-hidden="true"></div>
+        <div class="cine-bar bottom" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 05 + 06. 최종 심사 결과 · 결정서 발급 -->
+    <section class="screen screen-result" id="screen-result" data-screen="result" hidden>
+      <div class="result-layout">
+        <div class="paper result-paper" id="resultPaper">
+          <div class="paper-head">
+            <p class="paper-org">약속 파괴자 협회 · 심사 결과 통지</p>
+            <h2 class="paper-title" id="resultTitle">최종 심사 결과</h2>
+          </div>
+          <div class="warnings" id="warnings"></div>
+          <div class="score-board" id="scoreBoard"></div>
+          <div class="total-row" id="totalRow">
+            <div class="total-box">
+              <p class="total-label">종합 점수</p>
+              <p class="total-score mono"><span id="totalScore">0</span><small>/100</small></p>
+            </div>
+            <div class="grade-box" id="gradeBox">
+              <p class="total-label">최종 등급</p>
+              <p class="grade-letter" id="gradeLetter">?</p>
+            </div>
+          </div>
+          <p class="verdict" id="verdict"></p>
+          <div class="big-stamp" id="bigStamp" aria-hidden="true"></div>
+        </div>
+
+        <aside class="result-side">
+          <div class="inspector-box inspector-result">
+            <button class="inspector" id="inspectorResult" aria-label="제04호 심사관"></button>
+            <div class="dialog">
+              <p class="dialog-name">제04호 심사관 · 종합 의견</p>
+              <p class="dialog-text" id="resultDialog"></p>
+            </div>
+          </div>
+          <div class="paper memo" id="recoMemo" hidden>
+            <p class="memo-title">권고 사항</p>
+            <p id="recoText"></p>
+          </div>
+          <details class="paper env-panel" id="envPanel">
+            <summary>조사 자료 보기 (출처·기준 시각)</summary>
+            <div id="envDetail"></div>
+          </details>
+        </aside>
+      </div>
+
+      <!-- 결정서 발급 및 후속 조치: 데스크톱 2열 (왼쪽 결정서 미리보기 / 오른쪽 메시지 + 후속 조치 카드) -->
+      <div class="followup" id="followup" hidden>
+        <header class="issue-head">
+          <div>
+            <p class="paper-org">약속 파괴자 협회 · 서식 발급 창구</p>
+            <h2 class="issue-title">결정서 발급 및 후속 조치</h2>
+          </div>
+          <button class="btn btn-sm issue-back" id="backToResultBtn" type="button">↑ 심사 결과로 돌아가기</button>
+        </header>
+        <div class="issue-grid">
+        <div class="cert-wrap">
+          <div class="cert-bar">
+            <span class="cert-bar-label">심사 결정서 미리보기</span>
+            <button class="btn btn-sm" id="viewCertBtn" aria-haspopup="dialog">결정서 크게 보기</button>
+          </div>
+          <div class="cert-scroll" tabindex="0" aria-label="심사 결정서 미리보기 (스크롤)">
+            <article class="certificate" id="certificate"></article>
+          </div>
+          <div class="cert-actions">
+            <label class="switch">
+              <input type="checkbox" id="showReason">
+              <span class="switch-box" aria-hidden="true"></span>
+              <span>결정서에 취소 사유 공개</span>
+            </label>
+            <button class="btn btn-primary" id="saveCertBtn">심사 결정서 저장 (PNG)</button>
+            <p class="hint" id="saveStatus"></p>
+          </div>
+        </div>
+        <div class="issue-side">
+
+        <div class="paper message-paper">
+          <p class="memo-title">맞춤형 취소 메시지</p>
+          <div class="tone-row">
+            <span>톤</span>
+            <div class="chips chips-sm" id="toneChips">
+              <label><input type="radio" name="tone" value="polite" checked><span>정중</span></label>
+              <label><input type="radio" name="tone" value="friendly"><span>친근</span></label>
+              <label id="humorTone"><input type="radio" name="tone" value="humor"><span>유머</span></label>
+            </div>
+          </div>
+          <textarea class="message-text" id="messageText" rows="3" maxlength="600" aria-label="취소 메시지 (직접 고칠 수 있음)"></textarea>
+          <p class="hint">✎ 문구를 직접 고칠 수 있습니다. 복사하면 고친 문구 그대로 복사됩니다.</p>
+          <div class="row-buttons">
+            <button class="btn btn-primary" id="copyMsgBtn">메시지 복사</button>
+            <button class="btn" id="regenMsgBtn">다시 생성</button>
+          </div>
+          <p class="hint" id="msgStatus"></p>
+          <p class="fine-print">메시지는 자동으로 전송되지 않습니다. 직접 복사해서 보내십시오.</p>
+        </div>
+
+      <!-- 후속 조치: 그룹 취소 제안 / 실제 취소 확정 -->
+      <div class="aftercare" id="aftercare" hidden>
+        <div class="aftercare-actions">
+          <div class="ac-card">
+            <p class="paper-org">서식 제12호 · 3인 이상 약속</p>
+            <h3 class="postcard-title">그룹 취소 제안서</h3>
+            <p class="hint" id="groupHint">참가자에게 동의를 구하고 개별 링크를 발급합니다.</p>
+            <button class="btn btn-primary" id="openGroupBtn" aria-haspopup="dialog">제안서 작성</button>
+          </div>
+          <div class="ac-card">
+            <p class="paper-org">서식 제13호 · 실제 취소 확정</p>
+            <h3 class="postcard-title" id="confirmCardTitle">취소 확정 신고서</h3>
+            <p class="hint" id="confirmCardHint">실제로 취소했을 때만 신고합니다. 같은 상대에게 2회째 ☕ 커피, 3회째 🍚 밥.</p>
+            <button class="btn btn-primary" id="openConfirmBtn" aria-haspopup="dialog">신고서 작성</button>
+          </div>
+        </div>
+        <!-- 기존 양식 원본: 팝업을 열면 이 노드가 그대로 팝업 안으로 옮겨지고, 닫으면 여기로 돌아온다 -->
+        <div class="form-holder" id="formHolder" hidden>
+        <article class="postcard" id="groupCard" hidden>
+          <header class="postcard-head">
+            <p class="paper-org">서식 제12호 · 3인 이상 약속</p>
+            <h3 class="postcard-title">그룹 취소 제안서</h3>
+            <p class="hint">참가자에게 동의를 구하는 제안입니다. 결정서 발급과는 별개로 쓸 수 있습니다.</p>
+          </header>
+          <div id="groupCompose">
+            <div class="gc-grid">
+              <div>
+                <p class="sub-label">참가자 (본인 제외 <b id="gcNeed">2</b>명)</p>
+                <div class="people-picker" id="gcPeople"></div>
+                <p class="hint">기록부에 있는 상대는 목록에서 고르고, 처음 보는 사람은 별칭을 적습니다.</p>
+              </div>
+              <div>
+                <label class="sub-label" for="gcReason">공개용 사유 <small>(참가자에게 보이는 문구)</small></label>
+                <textarea id="gcReason" class="input" rows="2" maxlength="200" placeholder="예: 개인 사정으로 참석이 어려워졌습니다."></textarea>
+                <p class="sub-label">제안 내용</p>
+                <div class="chips chips-sm">
+                  <label><input type="radio" name="gcType" value="cancel" checked><span>약속 취소</span></label>
+                  <label><input type="radio" name="gcType" value="reschedule"><span>일정 변경</span></label>
+                </div>
+                <input type="text" id="gcSchedule" class="input gc-schedule" maxlength="60" placeholder="변경 제안 일정 (예: 다음 주 금요일 저녁)" hidden>
+                <label class="sub-label" for="gcDeadline">응답 기한</label>
+                <select id="gcDeadline" class="input">
+                  <option value="1">1시간</option><option value="6">6시간</option>
+                  <option value="24" selected>24시간</option><option value="72">3일</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-buttons"><button class="btn btn-primary" id="gcCreate">제안서 발송 준비 (링크 발급)</button></div>
+            <p class="err" id="gcErr"></p>
+          </div>
+          <div id="groupBoard" hidden></div>
+        </article>
+
+        <article class="postcard" id="confirmCard">
+          <header class="postcard-head">
+            <p class="paper-org">서식 제13호 · 실제 취소 확정</p>
+            <h3 class="postcard-title">취소 확정 신고서</h3>
+            <p class="hint">실제로 약속을 취소했을 때만 신고하세요. 심사·문서·링크·투표는 횟수에 들어가지 않습니다. 같은 상대에게 2회째는 ☕ 커피, 3회째는 🍚 밥 벌칙이 확정됩니다.</p>
+          </header>
+          <div id="confirmBody">
+            <p class="sub-label">취소로 영향을 받은 상대</p>
+            <div class="people-picker" id="cfPeople"></div>
+            <div class="row-buttons"><button class="btn btn-primary" id="cfConfirm">취소 확정 · 기록부에 올리기</button></div>
+            <p class="err" id="cfErr"></p>
+          </div>
+          <div id="confirmDone" hidden></div>
+        </article>
+        </div>
+      </div>
+        </div><!-- /issue-side -->
+        </div><!-- /issue-grid -->
+      </div><!-- /followup -->
+
+      <div class="end-row" id="endRow" hidden>
+        <button class="btn btn-xl" id="newApplyBtn">새로운 심사 신청</button>
+        <button class="btn btn-xl" id="toLedgerBtn">협회 기록부 보기</button>
+      </div>
+    </section>
+
+    <!-- 협회 기록부: 누적 취소 기록 · 벌칙 · 그룹 제안 -->
+    <section class="screen screen-ledger" id="screen-ledger" data-screen="ledger" hidden>
+      <div class="ledger-head">
+        <div>
+          <p class="paper-org">약속 파괴자 협회 · 기록과</p>
+          <h2 class="ledger-title">협회 기록부</h2>
+        </div>
+        <button class="btn" id="ledgerBack">← 창구로 돌아가기</button>
+      </div>
+      <div class="ledger-alerts" id="ledgerAlerts"></div>
+      <div class="ledger-grid">
+        <div class="paper ledger-book">
+          <h3 class="memo-title">상대별 누적 취소와 벌칙</h3>
+          <div id="ledgerContacts"></div>
+        </div>
+        <div class="ledger-side">
+          <div class="paper">
+            <h3 class="memo-title">그룹 취소 제안</h3>
+            <div id="ledgerProposals"></div>
+          </div>
+          <div class="paper">
+            <h3 class="memo-title">취소 기록</h3>
+            <div id="ledgerRecords"></div>
+          </div>
+          <details class="paper owner-box">
+            <summary>기록 열쇠 (다른 브라우저에서 불러오기)</summary>
+            <p class="hint">기록은 이 컴퓨터의 서버에 저장되고, 이 브라우저는 아래 열쇠로 내 기록을 찾습니다. 다른 브라우저에서 같은 기록을 보려면 열쇠를 붙여 넣으세요.</p>
+            <p class="mono owner-key" id="ownerKey"></p>
+            <div class="schedule-row">
+              <input type="text" id="ownerInput" class="input mono" maxlength="32" placeholder="32자리 열쇠">
+              <button class="btn btn-sm" id="ownerLoad">불러오기</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 팝업 (결정서 크게 보기 / 제안서 작성 / 신고서 작성) -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" aria-hidden="true"></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button class="btn btn-sm modal-close" id="modalClose">✕ 닫기 <small>(Esc)</small></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="site-foot">약속 파괴자 협회는 가상의 기관이며, 모든 결과는 오락용으로 법적 효력이 없습니다. 심사 입력은 저장하지 않고, 직접 확정한 취소 기록과 그룹 제안만 이 컴퓨터의 서버에 저장합니다. 벌칙의 실제 결제는 직접 하십시오.</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="sfx.js"></script>
+  <script src="glass_vfx_red/glass_particles.js"></script>
+  <script src="door_vfx/door_transition.js"></script>
+  <script src="fx.js"></script>
+  <script src="inspector.js"></script>
+  <script src="app.js"></script>
+  <script src="records.js"></script>
+  <script src="modal.js"></script>
+</body>
+</html>
