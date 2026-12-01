@@ -44,6 +44,32 @@ class TableTest(unittest.TestCase):
     def test_dust_uses_worse(self):
         self.assertEqual(scoring.dust_points(20, 80), (6, "매우 나쁨"))
 
+    def test_wind_boundaries(self):
+        # 초속 5m 미만은 0점, 14m 이상(태풍급)은 최고 4점
+        self.assertEqual(scoring.wind_points(4.9), 0)
+        self.assertEqual(scoring.wind_points(5), 1)
+        self.assertEqual(scoring.wind_points(13.9), 2)
+        self.assertEqual(scoring.wind_points(14), 4)
+
+    def test_travel_time_and_fare_boundaries(self):
+        # 왕복 30분 미만은 0점, 3시간 이상은 최고 15점 / 교통비 3천 원 미만 0점, 2만 원 이상 5점
+        self.assertEqual(scoring.travel_time_points(29), 0)
+        self.assertEqual(scoring.travel_time_points(30), 3)
+        self.assertEqual(scoring.travel_time_points(180), 15)
+        self.assertEqual(scoring.fare_points(2999), 0)
+        self.assertEqual(scoring.fare_points(20000), 5)
+
+    def test_penalty(self):
+        self.assertEqual(scoring.penalty_points(0), 2)
+        self.assertEqual(scoring.penalty_points(9999), 1)
+        self.assertEqual(scoring.penalty_points(10000), 0)
+
+    def test_missing_data_is_not_scored(self):
+        # 조회에 실패한 값은 0점이 아니라 '미조회(None)'로 남겨 만점에서 빼고 환산한다
+        for fn in (scoring.precipitation_points, scoring.wind_points, scoring.travel_time_points, scoring.fare_points):
+            self.assertIsNone(fn(None) if fn is not scoring.precipitation_points else fn(None, 50))
+        self.assertEqual(scoring.dust_points(None, None), (None, None))
+
     def test_notice(self):
         self.assertEqual(scoring.notice_points(-0.1), 0)
         self.assertEqual(scoring.notice_points(24), 5)
