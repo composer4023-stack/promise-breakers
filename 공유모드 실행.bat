@@ -1,30 +1,49 @@
 @echo off
-chcp 65001 >nul
+rem ------------------------------------------------------------------
+rem  Promise Breakers Association - Windows launcher
+rem  This file is ASCII-only on purpose: Windows cmd misreads batch files
+rem  that contain Korean text when the file is downloaded with LF line
+rem  endings (for example via GitHub 'Download ZIP').
+rem  Korean guidance is printed by Python (main_back.py) instead.
+rem ------------------------------------------------------------------
 cd /d "%~dp0"
-title 약속 파괴자 협회 서버 (공유 모드)
+title Promise Breakers server (share mode)
+
+if not exist "%~dp0main_back.py" goto :nozip
 
 set "PY="
 python --version >nul 2>nul && set "PY=python"
 if not defined PY py -3 --version >nul 2>nul && set "PY=py -3"
-if not defined PY (
-  echo.
-  echo [오류] Python 을 찾을 수 없습니다.
-  echo https://www.python.org/downloads/ 에서 Python 3.10 이상을 설치하고,
-  echo 설치 첫 화면에서 "Add python.exe to PATH" 를 꼭 체크하세요.
-  echo.
-  pause
-  exit /b 1
-)
+if not defined PY goto :nopython
 
 echo.
-echo  약속 파괴자 협회 서버를 [공유 모드]로 켭니다. 같은 와이파이의 다른 기기에서도 접속할 수 있습니다.
-echo  Windows 방화벽 창이 뜨면 '개인 네트워크' 허용을 눌러 주세요.
-echo  잠시 후 브라우저가 열립니다. 안 열리면 아래에 표시되는 주소로 직접 접속하세요.
-echo  이 창을 닫으면 사이트도 꺼집니다. 끝낼 때는 Ctrl+C 를 누르거나 창을 닫으세요.
+echo  Starting in SHARE mode: other devices on the same Wi-Fi can open the links.
+echo  If a Windows Firewall window appears, allow 'Private networks'.
+echo  Keep this window open while using the site. Close it (or press Ctrl+C) to stop.
 echo.
-
 %PY% main_back.py --port 8000 --auto-port --open --share
-
 echo.
-echo 서버가 종료되었습니다. 문제가 있으면 실행방법.md 의 '문제 해결'을 보세요.
+echo  Server stopped. If something went wrong, see the troubleshooting section in the guide file.
 pause
+exit /b 0
+
+:nozip
+echo.
+echo  [ERROR] main_back.py was not found next to this file.
+echo  You are probably running this file directly inside the ZIP.
+echo  Right-click the ZIP file - 'Extract All', then run this file
+echo  from the extracted folder.
+echo.
+pause
+exit /b 1
+
+:nopython
+echo.
+echo  [ERROR] Python was not found.
+echo  Install Python 3.10 or newer from https://www.python.org/downloads/
+echo  On the first install screen, CHECK 'Add python.exe to PATH'.
+echo  Then close this window and run this file again.
+echo.
+start "" https://www.python.org/downloads/
+pause
+exit /b 1

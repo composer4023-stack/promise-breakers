@@ -871,7 +871,7 @@ body.modal-open { overflow: hidden; }
 .cert-print-stage { position: fixed; left: -10000px; top: 0; width: max-content; pointer-events: none; }
 .cert-print-stage .certificate, .certificate.saving { transform: none; zoom: 1; }
 @media (max-width: 980px) {
-  .issue-grid { grid-template-columns: 1fr; }
+  .issue-grid { grid-template-columns: minmax(0, 1fr); }
   .issue-grid .cert-wrap { height: auto; }
   .issue-grid .cert-scroll { flex: none; max-height: min(78svh, 760px); padding: 10px 12px 16px 10px; }
 }
@@ -882,4 +882,12 @@ body.modal-open { overflow: hidden; }
   .followup .btn, .modal .btn { min-height: 44px; }
   .issue-side .aftercare-actions { grid-template-columns: 1fr; }
   .issue-side .message-text { font-size: 16px; }
+}
+/* 좁은 화면: 상단 바 버튼이 화면 밖으로 밀리지 않게 */
+@media (max-width: 430px) {
+  .topbar { padding-left: 8px; padding-right: 8px; gap: 6px; }
+  .topbar .logo-text { font-size: 15px; }
+  .topbar-right { gap: 4px; }
+  .topbar .icon-btn { padding-left: 5px; padding-right: 5px; }
+  .topbar .badge { padding-left: 5px; padding-right: 5px; }
 }
