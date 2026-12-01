@@ -891,3 +891,8 @@ body.modal-open { overflow: hidden; }
   .topbar .icon-btn { padding-left: 5px; padding-right: 5px; }
   .topbar .badge { padding-left: 5px; padding-right: 5px; }
 }
+
+/* 후속 조치 카드: 마우스를 올리거나 키보드로 버튼에 들어가면 살짝 떠오르며 어떤 카드인지 알려 준다 */
+.issue-side .ac-card { transition: transform .15s steps(3), box-shadow .15s steps(3); }
+.issue-side .ac-card:hover, .issue-side .ac-card:focus-within { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 #000; }
+@media (prefers-reduced-motion: reduce) { .issue-side .ac-card { transition: none; } }
