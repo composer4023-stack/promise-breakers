@@ -167,7 +167,10 @@ def _template_message(req, personal, tone, emergency):
     casual = req["appointment_type"] in CASUAL_TYPES
 
     if tone == "polite":
-        sorry = "갑작스럽게 말씀드려 죄송합니다." if is_today else "일정을 맞추지 못해 죄송합니다."
+        # 하루 전 연락은 '당일'은 아니지만 급한 연락이므로 그에 맞게 사과한다
+        sorry = ("갑작스럽게 말씀드려 죄송합니다." if is_today
+                 else "급하게 말씀드리게 되어 죄송합니다." if day == "내일"
+                 else "일정을 맞추지 못해 죄송합니다.")
         ask = f"가능하시다면 {sched}에 다시 뵐 수 있을까요?" if sched else "괜찮으시다면 다른 날로 다시 일정을 잡을 수 있을까요?"
         return f"{r_formal} {when}{event}에 참석하기 어렵습니다. {sorry} {ask}"
 
