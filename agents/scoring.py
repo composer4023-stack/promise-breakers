@@ -146,6 +146,7 @@ def dust_points(pm10, pm25):
 # ---------- 11.3 교통 (20) ----------
 
 def travel_time_points(minutes):
+    """왕복 이동 시간(분) → 0~15점. 오래 걸릴수록 취소 명분이 커진다. 조회 실패(None)는 채점하지 않는다."""
     if minutes is None:
         return None
     for limit, p in ((30, 0), (60, 3), (90, 6), (120, 9), (180, 12)):
@@ -155,6 +156,7 @@ def travel_time_points(minutes):
 
 
 def fare_points(won):
+    """왕복 교통비(원) → 0~5점. 조회 실패(None)는 채점하지 않는다."""
     if won is None:
         return None
     for limit, p in ((3000, 0), (5000, 1), (10000, 2), (20000, 3)):
@@ -166,6 +168,7 @@ def fare_points(won):
 # ---------- 11.5 적절성 (10) ----------
 
 def notice_points(hours_left):
+    """약속까지 남은 시간 → 0~5점. 미리 알릴수록 높고, 이미 지난 약속은 0점."""
     if hours_left < 0:
         return 0
     if hours_left >= 24:
@@ -180,6 +183,7 @@ def notice_points(hours_left):
 
 
 def penalty_points(won):
+    """위약금 → 0~2점. 위약금이 없을수록 취소 부담이 적어 점수가 높다."""
     if won <= 0:
         return 2
     if won < 10000:
